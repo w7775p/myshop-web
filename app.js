@@ -1,4 +1,4 @@
-import {requestToken,readPrivateCSV,clearToken} from "./access.js";
+import {unlock,readPrivateCSV,lockDevice} from "./access.js";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number.isFinite(n)?"¥"+n.toFixed(2):"—";
@@ -31,6 +31,7 @@ function download(text,name,type){const url=URL.createObjectURL(new Blob([text],
 $("export").onclick=()=>{const h=["SKU","材质","尺寸","面数","幅宽cm","利用率%","整幅材料成本","仅材料利润率%","正常包邮售价","65%参考价","经济试算价","最终售价草稿","数据状态"];const rows=filtered.map(r=>[r.id,r.material,dims(r),r.face,r.W,r.util,r.cost,r.materialMargin,r.price,r.ref,r.suggested,Object.hasOwn(saved,r.id)?saved[r.id]:r.final,r.note]);const encode=x=>'"'+String(typeof x==="number"&&!Number.isFinite(x)?"":x??"").replace(/"/g,'""')+'"';download("\uFEFF"+[h,...rows].map(r=>r.map(encode).join(",")).join("\r\n"),"灵动家艺-"+pool+".csv","text/csv;charset=utf-8")};
 $("pools").querySelectorAll("button").forEach(b=>b.onclick=()=>{pool=b.dataset.pool;$("pools").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("trial-label").hidden=pool!=="economy";$("sort").value="default";selected=null;updateWidths();filter()});
 $("material").onchange=()=>{updateWidths();filter()};for(const id of ["width","face","sort","trial"])$(id).onchange=filter;$("search").oninput=filter;
-await requestToken();
+$("lock").onclick=async()=>{try{await lockDevice();location.reload()}catch(e){alert("无法清除此设备的密钥："+e.message)}};
+await unlock();
 try{const results=await Promise.all([...files.map(([f])=>read(f)),read("economy-size-pool-v0.1.csv"),read("economy-cover-prices-v0.1.csv")]);const g=new Map(results[7].map(r=>[r["经济规格ID"]+"-"+r["面数"],r]));all=results.slice(0,7).flatMap((rs,i)=>rs.map(r=>standard(r,files[i][1]))).concat(results[8].map(r=>economy(r,g.get(r["经济规格ID"]+"-"+r["面数"]))));if(all.some(r=>!r.id||!Number.isFinite(r.cost)||!Number.isFinite(r.price)||!Number.isFinite(r.W)))throw Error("存在缺失的核心价格数据");
-$("material").innerHTML=numberOption("","全部材质")+files.map(([,n])=>numberOption(n,n)).join("");$("summary").textContent=all.filter(r=>r.pool==="standard").length+" 条标准规格记录 / "+all.filter(r=>r.pool==="economy").length+" 条经济款记录";clearToken();updateWidths();filter();$("access").hidden=true;$("private-workspace").hidden=false}catch(e){clearToken();$("access-error").hidden=false;$("access-error").textContent=e.message+"。请检查令牌权限和有效期，刷新页面后重试。"}
+$("material").innerHTML=numberOption("","全部材质")+files.map(([,n])=>numberOption(n,n)).join("");$("summary").textContent=all.filter(r=>r.pool==="standard").length+" 条标准规格记录 / "+all.filter(r=>r.pool==="economy").length+" 条经济款记录";updateWidths();filter();$("access").hidden=true;$("private-workspace").hidden=false}catch(e){$("access-error").hidden=false;$("access-error").textContent=e.message+"。请刷新页面重试。"}

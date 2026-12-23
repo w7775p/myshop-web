@@ -239,7 +239,7 @@ function skuPage(idx,res=800,style=skuStyle){
  const number=(x,y,name,v,anchor)=>'<text data-axis="'+name+'" x="'+skuN(x)+'" y="'+skuN(y)+'" text-anchor="'+anchor+'" fill="'+ink+'"><tspan font-size="25" font-weight="500" fill="'+body+'">'+name+'</tspan><tspan dx="6" font-size="45" font-weight="700">'+v+'</tspan></text>';
  const win='左右各一扇魔术贴窗',door=style==='five'?'双边拉链':'U 形拉链',face=style==='five'?'五面':'六面全包', detail=style==='five'?'（没有底部）':'（有底部）',name=face+detail;
  const header=text(edge,51,'默认样式',22,500,body)+('<text x="'+edge+'" y="108" fill="'+ink+'"><tspan font-size="46" font-weight="700">'+face+'</tspan><tspan font-size="32" font-weight="500">'+detail+'</tspan></text>')+text(edge,146,door+'，'+win,23,500,body)
-  +text(800-edge,54,'仅售罩子，不含架子',23,600,blue,'end')+text(800-edge,84,'默认白色拉链、白色魔术贴，需要黑色请备注',18,450,blue,'end')+text(800-edge,114,'更多样式、定制规格请咨询客服',20,450,blue,'end');
+  +text(800-edge,54,'仅售罩子，不含架子',23,600,blue,'end')+text(800-edge,84,'默认白色拉链魔术贴',18,450,blue,'end')+text(800-edge,114,'更多样式、定制规格请咨询客服',20,450,blue,'end');
  const figure=skuPhotos[style]?skuPairedFigure(skuPhotos[style],l,w,h,style):'<g transform="translate('+xy(x,y)+')">'+skuCover(L,W,H,s,w,h,style)+'</g>'+rules
   +number(gx-10,(y+bot)/2+13,'高',h,'end')+number((x+r)/2,gy+45,'长',l,'middle')+number(far+18,bot-dy+6,'宽',w,'start');
  const caption=path('M38 739H762','#ced7d3',1.3)+text(edge,780,'图为适配架子尺寸（cm）',25,650)+text(800-edge,780,'罩子成品通常比架子大 1–2 cm',23,450,body,'end');

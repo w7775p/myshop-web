@@ -136,7 +136,13 @@ function skuCover(L,W,H,s,w,h,style){
  const t=skuStyles[style],six=style==='six';
  function draw(i,mask){
   const e=t.nodes[i],n=e.cloneNode(true);
-  if(mask){let k=0,x=0,y=0;n.setAttribute('d',e.getAttribute('d').replace(/([MLHVZ])([^MLHVZ]*)/g,(_,cmd,nums)=>{
+  if(six&&(i===31||i===32)){
+   // The two paths are one zipper: coloured tape plus teeth. Draw them
+   // in face coordinates so bottom and side insets stay equal on any aspect.
+   const inset=9*L/t.fw, left=inset, right=L-inset, floor=H-inset;
+   const radius=Math.min(8*L/t.fw, (right-left)/2, floor/2);
+   n.setAttribute('d','M'+skuN(left)+' 0 V'+skuN(floor-radius)+' Q'+skuN(left)+' '+skuN(floor)+' '+skuN(left+radius)+' '+skuN(floor)+' H'+skuN(right-radius)+' Q'+skuN(right)+' '+skuN(floor)+' '+skuN(right)+' '+skuN(floor-radius)+' V0');
+  }else if(mask){let k=0,x=0,y=0;n.setAttribute('d',e.getAttribute('d').replace(/([MLHVZ])([^MLHVZ]*)/g,(_,cmd,nums)=>{
    if(cmd==='Z')return 'Z';
    const [a,b]=nums.trim().split(/[\s,]+/).map(Number);
    if(cmd==='V')y=a;else if(cmd==='H')x=a;else{x=a;y=b;}
@@ -154,7 +160,7 @@ function skuCover(L,W,H,s,w,h,style){
  return outline+backSeam+skuWindow(0,L,W,H,s,w,h,'left')+nearFace+bottom+door+skuWindow(L,L,W,H,s,w,h,'right');
 }
 function skuPage(idx,res=800,style=skuStyle){
- const [l,w,h]=skuSizes[idx], t=skuStyles[style], edge=38;
+ const [l,w,h]=skuSizes[idx], edge=38;
  const ink='#1c2a2a', body='#465856', blue='#295c84', guide='#71827f';
  const text=(x,y,c,size,weight=400,color=ink,anchor='start')=>txt(skuN(x),skuN(y),c,size,weight,color,anchor);
  const xy=(x,y)=>skuN(x)+' '+skuN(y);
@@ -171,12 +177,12 @@ function skuPage(idx,res=800,style=skuStyle){
  const rules=path(seg(gx,y,gx,bot)+tick(gx,y)+tick(gx,bot)+seg(x,gy,r,gy)+tick(x,gy)+tick(r,gy)
   +seg(r+13,bot+10,far+13,bot-dy+10)+seg(r+9,bot+5,r+17,bot+15)+seg(far+9,bot-dy+5,far+17,bot-dy+15),guide,1.65);
  const number=(x,y,name,v,anchor)=>'<text data-axis="'+name+'" x="'+skuN(x)+'" y="'+skuN(y)+'" text-anchor="'+anchor+'" fill="'+ink+'"><tspan font-size="25" font-weight="500" fill="'+body+'">'+name+'</tspan><tspan dx="6" font-size="45" font-weight="700">'+v+'</tspan></text>';
- const win='左右各一扇魔术贴窗',door=style==='five'?'双边拉链':'U 形拉链',name=t.title+'罩';
- const header=text(edge,51,'默认样式',22,500,body)+text(edge,108,name,46,700)+text(edge,146,door+'，'+win,23,500,body)
+ const win='左右各一扇魔术贴窗',door=style==='five'?'双边拉链':'U 形拉链',face=style==='five'?'五面':'六面全包', detail=style==='five'?'（没有底部）':'（有底部）',name=face+detail;
+ const header=text(edge,51,'默认样式',22,500,body)+('<text x="'+edge+'" y="108" fill="'+ink+'"><tspan font-size="46" font-weight="700">'+face+'</tspan><tspan font-size="32" font-weight="500">'+detail+'</tspan></text>')+text(edge,146,door+'，'+win,23,500,body)
   +text(800-edge,54,'仅售罩子，不含架子',23,600,blue,'end')+text(800-edge,84,'更多样式、定制规格请咨询客服',20,450,blue,'end');
  const figure='<g transform="translate('+xy(x,y)+')">'+skuCover(L,W,H,s,w,h,style)+'</g>'+rules
   +number(gx-10,(y+bot)/2+13,'高',h,'end')+number((x+r)/2,gy+45,'长',l,'middle')+number(far+18,bot-dy+6,'宽',w,'start');
- const caption=path('M38 739H762','#ced7d3',1.3)+text(edge,780,'适配架子尺寸（cm）',25,650)+text(800-edge,780,'罩子成品通常比架子大 1–2 cm',23,450,body,'end');
+ const caption=path('M38 739H762','#ced7d3',1.3)+text(edge,780,'图为适配架子尺寸（cm）',25,650)+text(800-edge,780,'罩子成品通常比架子大 1–2 cm',23,450,body,'end');
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="'+res+'" height="'+res+'" role="img" aria-label="默认样式 '+name+' '+door+' '+win+' 适配架子尺寸 '+[l,w,h].join('×')+'厘米"><rect width="800" height="800" fill="#fff"/><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">'+header+figure+caption+'</g></svg>';
 }
 function skuRender(){

@@ -154,21 +154,30 @@ function skuCover(L,W,H,s,w,h,style){
  return outline+backSeam+skuWindow(0,L,W,H,s,w,h,'left')+nearFace+bottom+door+skuWindow(L,L,W,H,s,w,h,'right');
 }
 function skuPage(idx,res=800,style=skuStyle){
- const [l,w,h]=skuSizes[idx], s=Math.min(548/(l+w*.50),468/(h+w*.385));
- const L=l*s,W=w*s,H=h*s,dx=.50*W,dy=.385*W;
- const x=(800-(L+dx))/2-8,y=110+(468-(H+dy))/2+dy;
- const p=(x,y)=>skuN(x)+' '+skuN(y);
- const line=(x1,y1,x2,y2)=>'<path d="M'+p(x1,y1)+' L'+p(x2,y2)+'" fill="none"/>';
- const tick=(x,y)=>line(x-4,y+5,x+4,y-5);
- // Height: left of the front face. Length: below the front face. Width: along the receding edge.
- const bot=y+H, far=x+L+dx,right=x+L;
- const dim1='<g stroke="#484f49" stroke-width="1.8">'+line(x-28,y,x-28,bot)+tick(x-28,y)+tick(x-28,bot)+line(x-35,y,x-5,y)+line(x-35,bot,x-5,bot)+'</g>';
- const dim2='<g stroke="#484f49" stroke-width="1.8">'+line(x,bot+30,right,bot+30)+tick(x,bot+30)+tick(right,bot+30)+line(x,bot+5,x,bot+37)+line(right,bot+5,right,bot+37)+'</g>';
- const dim3='<g stroke="#484f49" stroke-width="1.8">'+line(right+17,bot+11,far+17,bot-dy+11)+line(right+10,bot+4,right+22,bot+16)+line(far+10,bot-dy+4,far+22,bot-dy+16)+'</g>';
- const black='#202020',muted='#505650',note='罩子成品通常比标注的架子尺寸大 1–2 cm';
- const art='<g transform="translate('+p(x,y)+')">'+skuCover(L,W,H,s,w,h,style)+'</g>';
- const dims=dim1+dim2+dim3+'<g transform="translate('+p(x-42,y+H/2)+') rotate(-90)">'+txt(0,-2,'高 '+h+' cm',24,600,black,'middle')+'</g>'+txt(x+L/2,bot+62,'长 '+l+' cm',24,600,black,'middle')+txt(far+15,bot-dy+2,'宽 '+w+' cm',23,600,black,'start');
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="'+res+'" height="'+res+'" role="img" aria-label="默认样式 '+skuStyles[style].title+' 左右侧面各一扇魔术贴窗 适配架子尺寸 '+[l,w,h].join('×')+'厘米"><rect width="800" height="800" fill="#fcfcfc"/><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"><rect x="32" y="23" width="142" height="44" rx="4" fill="#202020"/>'+txt(103,54,'默认样式',26,650,'#fff','middle')+txt(190,54,skuStyles[style].title,26,650,black)+txt(32,91,'左右各一扇魔术贴窗',22,450,muted)+txt(768,54,'仅售罩子，不含架子',24,600,'#245f8e','end')+txt(768,91,'更多样式、定制规格请咨询客服',22,500,'#245f8e','end')+art+dims+'<path d="M32 660H768" stroke="#dcded8"/>'+txt(32,690,'适配架子尺寸',24,600,black)+txt(768,690,'长 × 宽 × 高',22,450,muted,'end')+txt(400,753,[l,w,h].join(' × ')+' cm',65,700,black,'middle')+txt(400,786,note,22,450,muted,'middle')+'</g></svg>';
+ const [l,w,h]=skuSizes[idx], t=skuStyles[style], edge=38;
+ const ink='#1c2a2a', body='#465856', blue='#295c84', guide='#71827f';
+ const text=(x,y,c,size,weight=400,color=ink,anchor='start')=>txt(skuN(x),skuN(y),c,size,weight,color,anchor);
+ const xy=(x,y)=>skuN(x)+' '+skuN(y);
+ const seg=(x1,y1,x2,y2)=>'M'+xy(x1,y1)+'L'+xy(x2,y2);
+ const tick=(x,y)=>seg(x-4,y+4,x+4,y-4);
+ const path=(d,stroke,width)=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round"/>';
+ // Optical gutters reserve the actual length of the numbers on both sides.
+ // All three values read horizontally. Units appear once rather than on each edge.
+ const labelN=v=>25+6+String(v).length*28,left=labelN(h)+35,right=labelN(w)+19;
+ const s=Math.min((748-left-right)/(l+.50*w),475/(h+.385*w));
+ const L=l*s,W=w*s,H=h*s,dx=.50*W,dy=.385*W,objectW=L+dx;
+ const x=(800-objectW-left-right)/2+left,y=172+(475-H-dy)/2+dy;
+ const r=x+L,far=r+dx,bot=y+H,gx=x-23,gy=bot+24;
+ const rules=path(seg(gx,y,gx,bot)+tick(gx,y)+tick(gx,bot)+seg(x,gy,r,gy)+tick(x,gy)+tick(r,gy)
+  +seg(r+13,bot+10,far+13,bot-dy+10)+seg(r+9,bot+5,r+17,bot+15)+seg(far+9,bot-dy+5,far+17,bot-dy+15),guide,1.65);
+ const number=(x,y,name,v,anchor)=>'<text data-axis="'+name+'" x="'+skuN(x)+'" y="'+skuN(y)+'" text-anchor="'+anchor+'" fill="'+ink+'"><tspan font-size="25" font-weight="500" fill="'+body+'">'+name+'</tspan><tspan dx="6" font-size="45" font-weight="700">'+v+'</tspan></text>';
+ const win='左右各一扇魔术贴窗',door=style==='five'?'双边拉链':'U 形拉链',name=t.title+'罩';
+ const header=text(edge,51,'默认样式',22,500,body)+text(edge,108,name,46,700)+text(edge,146,door+'，'+win,23,500,body)
+  +text(800-edge,54,'仅售罩子，不含架子',23,600,blue,'end')+text(800-edge,84,'更多样式、定制规格请咨询客服',20,450,blue,'end');
+ const figure='<g transform="translate('+xy(x,y)+')">'+skuCover(L,W,H,s,w,h,style)+'</g>'+rules
+  +number(gx-10,(y+bot)/2+13,'高',h,'end')+number((x+r)/2,gy+45,'长',l,'middle')+number(far+18,bot-dy+6,'宽',w,'start');
+ const caption=path('M38 739H762','#ced7d3',1.3)+text(edge,780,'适配架子尺寸（cm）',25,650)+text(800-edge,780,'罩子成品通常比架子大 1–2 cm',23,450,body,'end');
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="'+res+'" height="'+res+'" role="img" aria-label="默认样式 '+name+' '+door+' '+win+' 适配架子尺寸 '+[l,w,h].join('×')+'厘米"><rect width="800" height="800" fill="#fff"/><g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">'+header+figure+caption+'</g></svg>';
 }
 function skuRender(){
  let i=+skuQ('skuSize').value;
